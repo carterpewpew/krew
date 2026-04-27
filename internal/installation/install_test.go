@@ -291,6 +291,29 @@ func Test_applyDefaults(t *testing.T) {
 	}
 }
 
+func Test_createOrUpdateLink_windowsPluginBinResolvesToBinary(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip()
+	}
+	tmpDir := testutil.NewTempDir(t)
+	binary := filepath.Join(testdataPath(t), "plugin-foo", "kubectl-foo")
+	if err := createOrUpdateLink(tmpDir.Root(), binary, "test-plugin"); err != nil {
+		t.Fatalf("createOrUpdateLink() error = %v", err)
+	}
+	linkPath := filepath.Join(tmpDir.Root(), pluginNameToBin("test-plugin", true))
+	bi, err := os.Stat(binary)
+	if err != nil {
+		t.Fatalf("os.Stat(binary) error = %v", err)
+	}
+	li, err := os.Stat(linkPath)
+	if err != nil {
+		t.Fatalf("os.Stat(linkPath) error = %v", err)
+	}
+	if !os.SameFile(bi, li) {
+		t.Fatal("expected bin entry to refer to the same file as the plugin (hard or symbolic link)")
+	}
+}
+
 func TestCleanupStaleKrewInstallations(t *testing.T) {
 	dir := testutil.NewTempDir(t)
 

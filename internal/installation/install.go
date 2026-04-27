@@ -204,7 +204,7 @@ func createOrUpdateLink(binDir, binary, plugin string) error {
 
 	// Create new
 	klog.V(2).Infof("Creating symlink to %q at %q", binary, dst)
-	if err := os.Symlink(binary, dst); err != nil {
+	if err := createSymlink(binary, dst); err != nil {
 		return errors.Wrapf(err, "failed to create a symlink from %q to %q", binary, dst)
 	}
 	klog.V(2).Infof("Created symlink at %q", dst)
@@ -222,7 +222,7 @@ func removeLink(path string) error {
 		return errors.Wrapf(err, "failed to read the symlink in %q", path)
 	}
 
-	if fi.Mode()&os.ModeSymlink == 0 {
+	if !isLink(fi) {
 		return errors.Errorf("file %q is not a symlink (mode=%s)", path, fi.Mode())
 	}
 	if err := os.Remove(path); err != nil {
